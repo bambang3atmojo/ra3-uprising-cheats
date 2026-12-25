@@ -3,7 +3,7 @@
   <CheatEntries>
     <CheatEntry>
       <ID>0</ID>
-      <Description>"RA3 Uprising - GodMode + Max Resources (ENABLE THIS FIRST)"</Description>
+      <Description>"RA3 Uprising - God Mode + Money ONLY (ringan)"</Description>
       <VariableType>Auto Assembler Script</VariableType>
       <AssemblerScript>[ENABLE]
 alloc(MyCode,1024)
@@ -11,46 +11,30 @@ alloc(MyCode,1024)
 //=============================
 label(_MonResource)
 label(_GodMode)
-label(_MonRPoints)
 label(_MonPlayerID)
 label(_MonUnit)
 label(_MonUnit1)
-label(_MonCred)
-label(_MonSel)
 label(_BackMR)
 label(_BackGM)
-label(_BackMRP)
 label(_BackMPI)
 label(_BackMU)
 label(_BackMU1)
-label(_BackMC)
-label(_BackMS)
 label(_ExitMR)
 label(_ExitGM)
-label(_ExitMRP)
-label(_ExitMC)
 label(pResource)
 label(pLastOne)
-label(pLastSel)
 label(pUnit)
 label(pUnitHP)
 label(iPlayerID)
 label(iEnableGM)
-label(iEnableMRP)
 label(iEnableMR)
-label(iEnableMC)
-label(iMinCred)
 
 registersymbol(MyCode)
 registersymbol(pLastOne)
 registersymbol(iEnableGM)
-registersymbol(iEnableMRP)
 registersymbol(iEnableMR)
-registersymbol(iEnableMC)
 registersymbol(pUnit)
 registersymbol(pUnitHP)
-registersymbol(iMinCred)
-registersymbol(pLastSel)
 
 //=============================
 // Hacking Points
@@ -62,10 +46,6 @@ _BackMR:
 ra3ep1_1.0.game+379a9e:
 jmp _GodMode
 _BackGM:
-
-ra3ep1_1.0.game+466295:
-jmp _MonRPoints
-_BackMRP:
 
 ra3ep1_1.0.game+5a41a5:
 jmp _MonPlayerID
@@ -81,16 +61,6 @@ ra3ep1_1.0.game+2f2663:
 jmp _MonUnit1
 nop
 _BackMU1:
-
-ra3ep1_1.0.game+6c9e95:
-jmp _MonCred
-_BackMC:
-
-ra3ep1_1.0.game+72da66:
-jmp _MonSel
-nop
-nop
-_BackMS:
 
 MyCode:
 //=========================================
@@ -161,31 +131,6 @@ test eax,eax // Restore EFLAGS
 jmp _BackGM // Back to main code
 
 //=========================================
-// Quick Research
-_MonRPoints:
-push edx
-
-movss [esi+2c],xmm0 // Original code
-
-cmp dword ptr [iEnableMRP],0
-je _ExitMRP // Jump if Quick Research is disabled
-
-mov edx,[esi+28] // Get 1st level pointer
-mov edx,[edx+20] // Get 2nd level pointer
-cmp edx,[iPlayerID] // Players research?
-jne _ExitMRP // Jump if false
-
-mov edx,43af0000 // 350.0
-cmp edx,[esi+2c]
-jle _ExitMRP // Jump if current value &gt;= 350
-
-mov [esi+2c],edx // Current points = 350.0
-
-_ExitMRP:
-pop edx
-jmp _BackMRP // Back to main code
-
-//=========================================
 _MonPlayerID:
 mov eax,[edi+00000080] // Original code
 mov [iPlayerID],eax // Save Player ID for further use
@@ -207,30 +152,6 @@ mov [pUnitHP],ecx // Save ptr for further use
 jmp _BackMU1 // Back to main code
 
 //=========================================
-_MonCred:
-call ra3ep1_1.0.game+0d3130 // Original code
-push edx
-
-cmp dword ptr [iEnableMC],0
-je _ExitMC // Jump if Min Credits is disabled
-
-mov edx,[iMinCred] // Get Minimum Credits value
-cmp edx,[ebx+08] // Less or equal?
-jle _ExitMC // Jump if true
-
-mov [ebx+08],edx // Make credits = minimum
-
-_ExitMC:
-pop edx
-jmp _BackMC // Back to main code
-
-//=========================================
-_MonSel:
-mov [pLastSel],ecx // Save ptr for debugging
-mov [esi+0c],ra3ep1_1.0.game+89c354 // Original code
-jmp _BackMS // Back to main code
-
-//=========================================
 // Variables
 iPlayerID:
 dd 0
@@ -238,22 +159,14 @@ pResource:
 dd 0
 pLastOne:
 dd 0
-pLastSel:
-dd 0
-iEnableGM:
-dd 1
-iEnableMRP:
-dd 1
-iEnableMR:
-dd 1
-iEnableMC:
-dd 0
 pUnit:
 dd 0
 pUnitHP:
 dd 0
-iMinCred:
-dd #50000
+iEnableGM:
+dd 1
+iEnableMR:
+dd 1
 
 //=========================================
 // Original Codes
@@ -265,9 +178,6 @@ mov ecx,[ecx+000000e4]
 ra3ep1_1.0.game+379a9e:
 movss [esi+04],xmm0
 
-ra3ep1_1.0.game+466295:
-movss [esi+2c],xmm0
-
 ra3ep1_1.0.game+5a41a5:
 mov eax,[edi+00000080]
 
@@ -277,22 +187,12 @@ mov ecx,[esi+0000034c]
 ra3ep1_1.0.game+2f2663:
 mov ecx,[ecx+0000034c]
 
-ra3ep1_1.0.game+6c9e95:
-call ra3ep1_1.0.game+0d3130
-
-ra3ep1_1.0.game+72da66:
-mov [esi+0c],ra3ep1_1.0.game+89c354
-
 unregistersymbol(MyCode)
 unregistersymbol(pLastOne)
 unregistersymbol(iEnableGM)
-unregistersymbol(iEnableMRP)
 unregistersymbol(iEnableMR)
-unregistersymbol(iEnableMC)
 unregistersymbol(pUnit)
 unregistersymbol(pUnitHP)
-unregistersymbol(iMinCred)
-unregistersymbol(pLastSel)
 
 dealloc(MyCode)
 </AssemblerScript>
@@ -308,24 +208,6 @@ dealloc(MyCode)
       <Description>"iEnableMR - Max Money/Resources (1=on, 0=off)"</Description>
       <VariableType>4 Bytes</VariableType>
       <Address>iEnableMR</Address>
-    </CheatEntry>
-    <CheatEntry>
-      <ID>3</ID>
-      <Description>"iEnableMRP - Quick Research (1=on, 0=off)"</Description>
-      <VariableType>4 Bytes</VariableType>
-      <Address>iEnableMRP</Address>
-    </CheatEntry>
-    <CheatEntry>
-      <ID>4</ID>
-      <Description>"iEnableMC - Min Credits clamp (1=on, 0=off)"</Description>
-      <VariableType>4 Bytes</VariableType>
-      <Address>iEnableMC</Address>
-    </CheatEntry>
-    <CheatEntry>
-      <ID>5</ID>
-      <Description>"iMinCred - Minimum credits value"</Description>
-      <VariableType>4 Bytes</VariableType>
-      <Address>iMinCred</Address>
     </CheatEntry>
   </CheatEntries>
 </CheatTable>
